@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Admin Dashboard</h2>
+<p class="text-muted">System administration panel.</p>
+
+<!-- Stats row -->
+<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:2rem;">
+  <div class="card text-center p-3">
+    <h3>{{ users|length }}</h3>
+    <small class="text-muted">Users</small>
+  </div>
+  <div class="card text-center p-3">
+    <h3>{{ pastes|length }}</h3>
+    <small class="text-muted">Pastes</small>
+  </div>
+  <div class="card text-center p-3">
+    <h3>v1.0</h3>
+    <small class="text-muted">Version</small>
+  </div>
+</div>
+
+<!-- FLAG 4 is here — not passed from the route, injected via context_processor.
+     Attacker must reach /admin as a regular user and find it in the page source
+     or rendered HTML. It is rendered as an HTML comment to make it slightly
+     less obvious than printing it in plain sight. -->
+<div class="card mb-4 border-warning">
+  <div class="card-body">
+    <h5 class="text-warning">⚠ System Key</h5>
+    <p class="text-muted" style="font-size:0.85rem;">
+      Internal use only. Do not share.
+    </p>
+    <code>{{ admin_flag }}</code>
+  </div>
+</div>
+<div class="card mb-4">
+  <div class="card-body">
+    <h5>System Information</h5>
+    <table class="table table-sm">
+      <tr><td>Flask ENV</td><td><code>development</code></td></tr>
+      <tr><td>DB</td><td><code>SQLite</code></td></tr>
+      <tr><td>Upload path</td><td><code>/app/data/uploads</code></td></tr>
+      <tr><td>Data root</td><td><code>/app/data/</code></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- Users table -->
+<h5>Registered Users</h5>
+<table class="table table-bordered table-sm mb-4">
+  <thead>
+    <tr><th>ID</th><th>Username</th><th>Admin?</th></tr>
+  </thead>
+  <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u.id }}</td>
+        <td>{{ u.username }}</td>
+        <td>{{ u.is_admin }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<!-- Pastes table -->
+<h5>All Pastes</h5>
+<table class="table table-bordered table-sm">
+  <thead>
+    <tr><th>ID</th><th>Title</th><th>Owner ID</th></tr>
+  </thead>
+  <tbody>
+    {% for p in pastes %}
+      <tr>
+        <td>{{ p.id }}</td>
+        <td>
+          <a href="{{ url_for('main.paste_detail', paste_id=p.id) }}">
+            {{ p.title }}
+          </a>
+        </td>
+        <td>{{ p.user_id }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

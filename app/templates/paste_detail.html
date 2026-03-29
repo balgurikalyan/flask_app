@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>{{ paste.title }}</h2>
+<p class="text-muted">
+  <small>Language: <code>{{ paste.language }}</code></small>
+</p>
+
+<pre style="background:#f8f9fa; padding:1rem; border-radius:4px; white-space:pre-wrap;">{{ paste.body }}</pre>
+
+<form method="post"
+      action="{{ url_for('main.delete_paste', paste_id=paste.id) }}"
+      style="margin-bottom:2rem;">
+  <button type="submit" class="btn btn-sm btn-danger"
+          onclick="return confirm('Delete this paste?')">Delete</button>
+</form>
+
+<hr>
+
+<h4>Comments</h4>
+
+{% for c in comments %}
+  <div class="card mb-2">
+    <div class="card-body">
+      <small class="text-muted">{{ c.author.username }} — {{ c.created_at }}</small>
+      <div class="mt-1">
+        {# VULNERABLE: |safe disables Jinja2 auto-escaping.
+           XSS payload in body executes here when the page loads. #}
+        {{ c.body | safe }}
+      </div>
+    </div>
+  </div>
+{% else %}
+  <p class="text-muted">No comments yet.</p>
+{% endfor %}
+
+<h5 class="mt-3">Leave a comment</h5>
+<p class="text-muted">
+  <small>💡 Basic HTML tags are supported in comments.</small>
+</p>
+<form method="post"
+      action="{{ url_for('main.add_comment', paste_id=paste.id) }}">
+  <div class="mb-2">
+    <textarea name="body" rows="3" class="form-control"
+              placeholder="Write a comment..."></textarea>
+  </div>
+  <button type="submit" class="btn btn-primary">Post Comment</button>
+</form>
+
+{% endblock %}

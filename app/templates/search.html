@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Search Notes</h2>
+<form method="get" action="/search">
+  <input type="text" name="q" value="{{ query }}" placeholder="Search titles..." />
+  <button type="submit">Search</button>
+</form>
+
+{% if error %}
+  <p style="color:red">DB Error: {{ error }}</p>
+{% endif %}
+
+{% if results %}
+  <ul>
+  {% for row in results %}
+    <li><a href="/note/{{ row[0] }}">{{ row[1] }}</a> — {{ row[4] }}</li>
+  {% endfor %}
+  </ul>
+{% elif query %}
+  <p>No results for "{{ query }}"</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>My Profile</h2>
+
+{% if user.is_admin %}
+<div class="alert alert-warning">
+  <strong>Admin Access Granted</strong><br>
+  <code>{{ mass_flag }}</code>
+</div>
+{% endif %}
+
+<div class="card mb-4">
+  <div class="card-body">
+    <table class="table table-sm">
+      <tr><td><strong>Username</strong></td><td>{{ user.username }}</td></tr>
+      <tr><td><strong>Bio</strong></td><td>{{ user.bio if user.bio else '—' }}</td></tr>
+      <tr><td><strong>Role</strong></td><td>
+        {% if user.is_admin %}
+          <span class="badge bg-danger">Admin</span>
+        {% else %}
+          <span class="badge bg-secondary">User</span>
+        {% endif %}
+      </td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <h5>Update Profile</h5>
+    <p class="text-muted">
+      <small>
+        💡 Profile fields are updated dynamically. All submitted form fields
+        are applied directly to your account record.
+      </small>
+    </p>
+
+    {# VULNERABLE FORM — any extra hidden field sent here gets written to DB.
+       Attacker adds is_admin=1 via DevTools or curl to escalate privileges. #}
+    <form method="post" action="{{ url_for('main.profile') }}">
+      <div class="mb-3">
+        <label class="form-label">Username</label>
+        <input type="text" name="username" value="{{ user.username }}"
+               class="form-control" />
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Bio</label>
+        <textarea name="bio" rows="3" class="form-control"
+                  placeholder="Tell us about yourself...">{{ user.bio if user.bio else '' }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
